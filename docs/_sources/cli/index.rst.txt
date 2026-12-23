@@ -1,0 +1,35 @@
+CLI Docs
+========
+
+Installation
+------------
+
+To check if the command line interface is installed correctly use `honeybee-radiance --help`.
+
+Commands
+--------
+.. toctree::
+   :maxdepth: 1
+
+   main
+   schedule
+   multiphase
+   view
+   mtx
+   raytrace
+   viewfactor
+   postprocess
+   octree
+   sunpath
+   rpict
+   dc
+   translate
+   modifier
+   lib
+   sky
+   threephase
+   grid
+   study
+   edit
+   glare
+   setconfig
