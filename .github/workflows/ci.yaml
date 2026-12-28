@@ -87,6 +87,7 @@ jobs:
             if python -m pip install --dry-run --ignore-installed --no-cache-dir "honeybee-radiance==${VERSION}" > /dev/null 2>&1; then
               echo "honeybee-radiance ${VERSION} is available on PyPI."
               sleep "$SLEEP_TIME"
+              sleep "$SLEEP_TIME"
               exit 0
             fi
             echo "Attempt ${i}/${MAX_ATTEMPTS}: honeybee-radiance ${VERSION} is not yet available on PyPI."
