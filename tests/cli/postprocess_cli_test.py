@@ -11,7 +11,7 @@ from ladybug.wea import Wea
 
 from honeybee_radiance.cli.postprocess import annual_irradiance, leed_illuminance, \
     daylight_fatcor_config, point_in_time_config, cumulative_radiation_config, \
-    direct_sun_hours_config, sky_view_config
+    direct_sun_hours_config, sky_view_config, annual_en17037_metrics
 
 
 def test_annual_irradiance():
@@ -81,6 +81,31 @@ def test_leed_illuminance():
     result_dict = json.loads(result.output)
     assert round(result_dict['percentage_passing']) == 24
     nukedir(result_dir, rmdir=True)
+
+
+def test_annual_daylight_en17037(tmpdir):
+    runner = CliRunner()
+    input_folder = str(tmpdir)
+    with open(os.path.join(input_folder, 'sun-up-hours.txt'), 'w') as f:
+        f.write('\n'.join(str(h) for h in range(4380)))
+    grids = [{'name': 'room', 'identifier': 'room', 'full_id': 'room', 'count': 2}]
+    with open(os.path.join(input_folder, 'grids_info.json'), 'w') as f:
+        json.dump(grids, f)
+    # 400 lux for 60% and for exactly 50% of the daylight hours
+    with open(os.path.join(input_folder, 'room.ill'), 'w') as f:
+        f.write('\t'.join(['400'] * 2628 + ['50'] * 1752) + '\n')
+        f.write('\t'.join(['400'] * 2190 + ['50'] * 2190) + '\n')
+    schedule = os.path.join(input_folder, 'schedule.txt')
+    with open(schedule, 'w') as f:
+        f.write('\n'.join(['1'] * 4380 + ['0'] * 4380))
+
+    result = runner.invoke(annual_en17037_metrics, [input_folder, schedule])
+    assert result.exit_code == 0
+    metrics_folder = os.path.join(input_folder, 'metrics')
+    for target_type in ('minimum_illuminance', 'target_illuminance'):
+        sda_file = os.path.join(metrics_folder, target_type, 'minimum', 'sda', 'room.sda')
+        with open(sda_file) as f:
+            assert float(f.read()) == 1.0
 
 
 def test_df_config():
